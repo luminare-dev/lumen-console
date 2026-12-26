@@ -7,6 +7,7 @@ import { formatBytes, formatDuration, formatMiB, formatNumber } from '../i18n';
 import { useNav } from '../navigation';
 import { useApp } from '../state/AppProvider';
 import { useResource } from '../state/useResource';
+import type { IconName } from '../ui/icon';
 import { Badge, Button, Card, ConfirmDialog, ErrorPanel, KeyValue, ListRow, Loading, Meter, Notice, Screen, SearchBar, Section, Sparkline, T, styles } from '../ui/kit';
 import { percentOf, stateBadge, usePolling, useServer } from './common';
 import { NeedsKey } from './connect';
@@ -60,17 +61,17 @@ export function ServersScreen() {
         <ServerRow key={server.identifier} server={server} />
       ))}
       {list.data ? (
-        <Button label={t('common.refresh')} kind="ghost" onPress={list.reload} testID="refresh" />
+        <Button label={t('common.refresh')} kind="ghost" icon="refresh" onPress={list.reload} testID="refresh" />
       ) : null}
     </Screen>
   );
 }
 
-const SIGNALS: { signal: PowerSignal; kind: 'primary' | 'secondary' | 'danger' }[] = [
-  { signal: 'start', kind: 'primary' },
-  { signal: 'restart', kind: 'secondary' },
-  { signal: 'stop', kind: 'secondary' },
-  { signal: 'kill', kind: 'danger' },
+const SIGNALS: { signal: PowerSignal; icon: IconName; kind: 'primary' | 'secondary' | 'danger' }[] = [
+  { signal: 'start', icon: 'play', kind: 'primary' },
+  { signal: 'restart', icon: 'refresh', kind: 'secondary' },
+  { signal: 'stop', icon: 'stop', kind: 'secondary' },
+  { signal: 'kill', icon: 'power', kind: 'danger' },
 ];
 
 /** Start, restart, stop and kill; each asks first. */
@@ -98,8 +99,8 @@ export function PowerControls({ server, onDone }: { server: ClientServer; onDone
   return (
     <View style={{ gap: theme.space(2) }}>
       <View style={[styles.row, { gap: theme.space(2), flexWrap: 'wrap' }]}>
-        {SIGNALS.map(({ signal, kind }) => (
-          <Button key={signal} label={t(`power.${signal}`)} kind={kind} compact onPress={() => setPending(signal)} testID={`power-${signal}`} />
+        {SIGNALS.map(({ signal, icon, kind }) => (
+          <Button key={signal} label={t(`power.${signal}`)} icon={icon} kind={kind} compact onPress={() => setPending(signal)} testID={`power-${signal}`} />
         ))}
       </View>
       {error ? <ErrorPanel error={error} /> : null}
@@ -129,15 +130,15 @@ export function ServerScreen({ id }: { id: string }) {
   const r = res.data;
   const badge = stateBadge(t, r?.current_state, s?.status, res.error?.kind === 'daemon');
 
-  const sections: { route: 'console' | 'files' | 'databases' | 'schedules' | 'backups' | 'network' | 'startup' | 'subusers'; label: Parameters<typeof t>[0] }[] = [
-    { route: 'console', label: 'server.console' },
-    { route: 'files', label: 'server.files' },
-    { route: 'backups', label: 'server.backups' },
-    { route: 'databases', label: 'server.databases' },
-    { route: 'schedules', label: 'server.schedules' },
-    { route: 'network', label: 'server.network' },
-    { route: 'startup', label: 'server.startup' },
-    { route: 'subusers', label: 'server.subusers' },
+  const sections: { route: 'console' | 'files' | 'databases' | 'schedules' | 'backups' | 'network' | 'startup' | 'subusers'; icon: IconName; label: Parameters<typeof t>[0] }[] = [
+    { route: 'console', icon: 'terminal', label: 'server.console' },
+    { route: 'files', icon: 'folder', label: 'server.files' },
+    { route: 'backups', icon: 'archive', label: 'server.backups' },
+    { route: 'databases', icon: 'database', label: 'server.databases' },
+    { route: 'schedules', icon: 'clock', label: 'server.schedules' },
+    { route: 'network', icon: 'globe', label: 'server.network' },
+    { route: 'startup', icon: 'rocket', label: 'server.startup' },
+    { route: 'subusers', icon: 'users', label: 'server.subusers' },
   ];
 
   return (
@@ -179,10 +180,11 @@ export function ServerScreen({ id }: { id: string }) {
           </Card>
           {s.status === null ? <PowerControls server={s} onDone={res.reload} /> : <Notice tone="warning">{t('server.notAvailable')}</Notice>}
           <Section title={t('server.manage')}>
-            {sections.map(({ route, label }) => (
+            {sections.map(({ route, icon, label }) => (
               <ListRow
                 key={route}
                 title={t(label)}
+                icon={icon}
                 onPress={() => nav.push(route === 'files' ? { name: 'files', id, dir: '/' } : { name: route, id })}
                 testID={`open-${route}`}
               />

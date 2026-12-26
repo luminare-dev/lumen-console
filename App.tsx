@@ -15,15 +15,16 @@ import { BackupsScreen, DatabasesScreen, NetworkScreen, SchedulesScreen, Startup
 import { ServerScreen, ServersScreen } from './src/screens/servers';
 import { AccountScreen, SettingsScreen, TokensScreen } from './src/screens/settings';
 import { AppProvider, useApp } from './src/state/AppProvider';
+import { Icon, type IconName } from './src/ui/icon';
 import { Loading, styles, T } from './src/ui/kit';
 
 type TabLabel = 'tab.servers' | 'tab.admin' | 'tab.alerts' | 'tab.settings';
 
-const TABS: { tab: Tab; label: TabLabel; icon: string }[] = [
-  { tab: 'servers', label: 'tab.servers', icon: '▤' },
-  { tab: 'admin', label: 'tab.admin', icon: '◈' },
-  { tab: 'alerts', label: 'tab.alerts', icon: '△' },
-  { tab: 'settings', label: 'tab.settings', icon: '⚙' },
+const TABS: { tab: Tab; label: TabLabel; icon: IconName }[] = [
+  { tab: 'servers', label: 'tab.servers', icon: 'server' },
+  { tab: 'admin', label: 'tab.admin', icon: 'shield' },
+  { tab: 'alerts', label: 'tab.alerts', icon: 'bell' },
+  { tab: 'settings', label: 'tab.settings', icon: 'settings' },
 ];
 
 function TabBar() {
@@ -58,9 +59,7 @@ function TabBar() {
             testID={`tab-${tab}`}
             style={{ flex: 1, alignItems: 'center', paddingVertical: theme.space(2.5), gap: 2 }}
           >
-            <T variant="heading" style={{ color, lineHeight: 22 }}>
-              {icon}
-            </T>
+            <Icon name={icon} size={20} color={color} solid={selected} />
             <T variant="caption" style={{ color, fontWeight: selected ? '700' : '500' }}>
               {t(label)}
             </T>
@@ -166,7 +165,11 @@ function Shell() {
 }
 
 export default function App() {
-  const [fontsLoaded, fontError] = useFonts({ Sora: require('./assets/fonts/Sora-Variable.ttf') as number });
+  const [fontsLoaded, fontError] = useFonts({
+    Sora: require('./assets/fonts/Sora-Variable.ttf') as number,
+    LumenIcons: require('./assets/fonts/lumen-icons.ttf') as number,
+    LumenIconsSolid: require('./assets/fonts/lumen-icons-solid.ttf') as number,
+  });
   if (!fontsLoaded && !fontError) return null;
   return (
     <SafeAreaProvider>
