@@ -8,6 +8,14 @@ the Conventional Commit titles of the merged pull requests; do not edit entries 
 <!-- release-please inserts each new release above the first line that starts with "## ["
      (or "## " and a digit). Keep the "Origin" entry below as the last entry of this file. -->
 
+## [0.3.0](https://github.com/luminare-dev/lumen-console/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Added
+
+* pair with a push relay for alerts ([#7](https://github.com/luminare-dev/lumen-console/issues/7)) ([f7c674d](https://github.com/luminare-dev/lumen-console/commit/f7c674d16d99bcb07a29feea1b2b71e8790977ec))
+* **ui:** vendor lumen-icons font and add icons across navigation and screens ([#9](https://github.com/luminare-dev/lumen-console/issues/9)) ([55e222a](https://github.com/luminare-dev/lumen-console/commit/55e222a0cc3f69829ac0999eaced3f3aca0a5d2f))
+
 ## [0.2.0](https://github.com/luminare-dev/lumen-console/compare/v0.1.0...v0.2.0) (2026-11-27)
 
 
