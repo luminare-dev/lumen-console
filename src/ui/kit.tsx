@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PanelError } from '../api/errors';
 import { useApp } from '../state/AppProvider';
 import { mix, type Theme } from '../theme/tokens';
+import { Icon, type IconName } from './icon';
 
 export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 
@@ -124,9 +125,7 @@ export function Screen({
           hitSlop={12}
           style={({ pressed }) => [styles.back, { borderRadius: theme.radius, opacity: pressed ? 0.6 : 1 }]}
         >
-          <T variant="heading" tone="accent">
-            ‹
-          </T>
+          <Icon name="chevron-left" size={22} color={theme.color.accentText} />
         </Pressable>
       ) : null}
       <View style={styles.headerTitle}>
@@ -196,6 +195,8 @@ export function Button({
   label,
   onPress,
   kind = 'primary',
+  icon,
+  ariaLabel,
   disabled,
   busy,
   testID,
@@ -204,6 +205,8 @@ export function Button({
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  icon?: IconName;
+  ariaLabel?: string;
   disabled?: boolean;
   busy?: boolean;
   testID?: string;
@@ -219,6 +222,7 @@ export function Button({
       onPress={onPress}
       disabled={disabled || busy}
       role="button"
+      aria-label={ariaLabel}
       aria-disabled={disabled || busy}
       aria-busy={busy}
       testID={testID}
@@ -235,10 +239,12 @@ export function Button({
         },
       ]}
     >
-      {busy ? <ActivityIndicator color={fg} size="small" /> : null}
-      <T variant="label" style={{ color: fg }}>
-        {label}
-      </T>
+      {busy ? <ActivityIndicator color={fg} size="small" /> : icon ? <Icon name={icon} size={16} color={fg} /> : null}
+      {label ? (
+        <T variant="label" style={{ color: fg }}>
+          {label}
+        </T>
+      ) : null}
     </Pressable>
   );
 }
@@ -390,28 +396,39 @@ export function Segmented<V extends string>({
 export function SearchBar({ value, onChange, placeholder }: { value: string; onChange: (text: string) => void; placeholder: string }) {
   const { theme } = useApp();
   return (
-    <TextInput
-      value={value}
-      onChangeText={onChange}
-      placeholder={placeholder}
-      placeholderTextColor={theme.color.textMuted}
-      aria-label={placeholder}
-      role="searchbox"
-      testID="search"
-      autoCapitalize="none"
-      autoCorrect={false}
-      style={{
-        color: theme.color.text,
-        backgroundColor: theme.color.surface,
-        borderColor: theme.color.border,
-        borderWidth: 1,
-        borderRadius: theme.radius,
-        paddingHorizontal: theme.space(4),
-        paddingVertical: theme.space(3),
-        fontFamily: theme.fontBody,
-        fontSize: 15 * theme.scale,
-      }}
-    />
+    <View
+      style={[
+        styles.row,
+        {
+          backgroundColor: theme.color.surface,
+          borderColor: theme.color.border,
+          borderWidth: 1,
+          borderRadius: theme.radius,
+          paddingHorizontal: theme.space(3.5),
+          gap: theme.space(2),
+        },
+      ]}
+    >
+      <Icon name="search" size={16} color={theme.color.textMuted} />
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor={theme.color.textMuted}
+        aria-label={placeholder}
+        role="searchbox"
+        testID="search"
+        autoCapitalize="none"
+        autoCorrect={false}
+        style={{
+          flex: 1,
+          color: theme.color.text,
+          paddingVertical: theme.space(3),
+          fontFamily: theme.fontBody,
+          fontSize: 15 * theme.scale,
+        }}
+      />
+    </View>
   );
 }
 
@@ -481,6 +498,7 @@ export function KeyValue({ label, value, testID }: { label: string; value: React
 export function ListRow({
   title,
   subtitle,
+  icon,
   right,
   onPress,
   testID,
@@ -488,6 +506,7 @@ export function ListRow({
 }: {
   title: string;
   subtitle?: string;
+  icon?: IconName;
   right?: ReactNode;
   onPress?: () => void;
   testID?: string;
@@ -496,6 +515,7 @@ export function ListRow({
   const { theme } = useApp();
   const content = (
     <View style={[styles.rowBetween, { gap: theme.space(3) }]}>
+      {icon ? <Icon name={icon} size={18} color={theme.color.accentText} /> : null}
       <View style={[styles.fill, { gap: 2 }]}>
         <T variant="label" numberOfLines={titleLines}>
           {title}
@@ -507,11 +527,7 @@ export function ListRow({
         ) : null}
       </View>
       {right}
-      {onPress ? (
-        <T variant="heading" tone="neutral">
-          ›
-        </T>
-      ) : null}
+      {onPress ? <Icon name="chevron-right" size={18} color={theme.color.textMuted} /> : null}
     </View>
   );
   const box: ViewStyle = {
@@ -542,9 +558,10 @@ export function Disclosure({ label, children, testID }: { label: string; childre
   const [open, setOpen] = useState(false);
   return (
     <View style={{ gap: theme.space(1) }}>
-      <Pressable onPress={() => setOpen((o) => !o)} role="button" aria-expanded={open} hitSlop={8} testID={testID} style={{ alignSelf: 'flex-start', paddingVertical: theme.space(1) }}>
+      <Pressable onPress={() => setOpen((o) => !o)} role="button" aria-expanded={open} hitSlop={8} testID={testID} style={[styles.row, { alignSelf: 'flex-start', paddingVertical: theme.space(1), gap: theme.space(1.5) }]}>
+        <Icon name={open ? 'chevron-down' : 'chevron-right'} size={15} color={theme.color.accentText} />
         <T variant="label" tone="accent">
-          {`${open ? '▾' : '▸'} ${label}`}
+          {label}
         </T>
       </Pressable>
       {open ? <View style={{ gap: theme.space(2) }} testID={testID ? `${testID}-body` : undefined}>{typeof children === 'string' ? <T variant="muted">{children}</T> : children}</View> : null}

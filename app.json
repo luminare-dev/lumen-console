@@ -58,7 +58,9 @@
         "expo-font",
         {
           "fonts": [
-            "./assets/fonts/Sora-Variable.ttf"
+            "./assets/fonts/Sora-Variable.ttf",
+            "./assets/fonts/lumen-icons.ttf",
+            "./assets/fonts/lumen-icons-solid.ttf"
           ]
         }
       ]

@@ -84,8 +84,8 @@ export function FilesScreen({ id, dir }: { id: string; dir: string }) {
         {`${s?.name ?? id}: ${crumbs.join(' › ').replace('/ › ', '/')}`}
       </T>
       <View style={[styles.row, { gap: theme.space(2), flexWrap: 'wrap' }]}>
-        <Button label={t('files.newFolder')} kind="secondary" compact onPress={() => (setName(''), setDialog('folder'))} testID="files-new-folder" />
-        <Button label={t('files.upload')} kind="secondary" compact onPress={() => void upload()} busy={busy && dialog === null} testID="files-upload" />
+        <Button label={t('files.newFolder')} icon="folder-plus" kind="secondary" compact onPress={() => (setName(''), setDialog('folder'))} testID="files-new-folder" />
+        <Button label={t('files.upload')} icon="upload" kind="secondary" compact onPress={() => void upload()} busy={busy && dialog === null} testID="files-upload" />
       </View>
       {notice ? <Notice tone="success" testID="files-notice">{notice}</Notice> : null}
       {error ? <ErrorPanel error={error} /> : null}
@@ -95,10 +95,11 @@ export function FilesScreen({ id, dir }: { id: string; dir: string }) {
       {entries.map((file) => (
         <ListRow
           key={file.name}
-          title={`${file.is_file ? '' : '▸ '}${file.name}`}
+          title={file.name}
+          icon={file.is_file ? 'file' : 'folder'}
           subtitle={file.is_file ? `${formatBytes(file.size, language)} · ${formatDateTime(file.modified_at, language)}` : formatDateTime(file.modified_at, language)}
           onPress={() => (file.is_file ? (isEditable(file) ? nav.push({ name: 'file', id, path: joinPath(dir, file.name) }) : setSelected(file)) : nav.push({ name: 'files', id, dir: joinPath(dir, file.name) }))}
-          right={<Button label="⋯" kind="ghost" compact onPress={() => setSelected(file)} testID={`file-menu-${file.name}`} />}
+          right={<Button label="" icon="more-horizontal" ariaLabel={file.name} kind="ghost" compact onPress={() => setSelected(file)} testID={`file-menu-${file.name}`} />}
           testID={`file-${file.name}`}
         />
       ))}
@@ -210,7 +211,7 @@ export function FileScreen({ id, path }: { id: string; path: string }) {
       {text !== null ? <Field label={t('files.contents')} value={text} onChangeText={(next) => (setText(next), setSaved(false))} multiline testID="file-text" /> : null}
       {error ? <ErrorPanel error={error} /> : null}
       {saved && !dirty ? <Notice tone="success" testID="file-saved">{t('files.saved')}</Notice> : null}
-      <Button label={t('common.save')} onPress={() => void save()} busy={busy} disabled={!dirty} testID="file-save" />
+      <Button label={t('common.save')} icon="save" onPress={() => void save()} busy={busy} disabled={!dirty} testID="file-save" />
     </Screen>
   );
 }

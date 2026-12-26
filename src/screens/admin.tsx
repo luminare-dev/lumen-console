@@ -7,6 +7,7 @@ import { formatBytes, formatDate, formatDuration, formatMiB } from '../i18n';
 import { useNav } from '../navigation';
 import { useApp } from '../state/AppProvider';
 import { useResource } from '../state/useResource';
+import type { IconName } from '../ui/icon';
 import { Badge, Button, Card, ConfirmDialog, ErrorPanel, Field, KeyValue, ListRow, Loading, Meter, Notice, Screen, SearchBar, Section, T, ToggleRow } from '../ui/kit';
 import { stateBadge } from './common';
 
@@ -42,18 +43,18 @@ export function AdminScreen() {
   const nav = useNav();
   const status = useResource(admin && active?.flavor === 'hydrodactyl' ? admin : null, 'panelStatus', (a) => a.panelStatus());
   const m = status.data?.metrics;
-  const rows: { route: 'adminUsers' | 'adminServers' | 'adminNodes' | 'adminLocations' | 'adminNests'; label: Parameters<typeof t>[0] }[] = [
-    { route: 'adminUsers', label: 'admin.users' },
-    { route: 'adminServers', label: 'admin.servers' },
-    { route: 'adminNodes', label: 'admin.nodes' },
-    { route: 'adminLocations', label: 'admin.locations' },
-    { route: 'adminNests', label: 'admin.nests' },
+  const rows: { route: 'adminUsers' | 'adminServers' | 'adminNodes' | 'adminLocations' | 'adminNests'; icon: IconName; label: Parameters<typeof t>[0] }[] = [
+    { route: 'adminUsers', icon: 'users', label: 'admin.users' },
+    { route: 'adminServers', icon: 'server', label: 'admin.servers' },
+    { route: 'adminNodes', icon: 'layers', label: 'admin.nodes' },
+    { route: 'adminLocations', icon: 'map-pin', label: 'admin.locations' },
+    { route: 'adminNests', icon: 'package', label: 'admin.nests' },
   ];
   return (
     <Screen title={t('admin.title')} testID="screen-admin">
       {!admin ? <NeedsAppKey /> : null}
       {admin
-        ? rows.map(({ route, label }) => <ListRow key={route} title={t(label)} onPress={() => nav.push({ name: route })} testID={`admin-${route}`} />)
+        ? rows.map(({ route, icon, label }) => <ListRow key={route} title={t(label)} icon={icon} onPress={() => nav.push({ name: route })} testID={`admin-${route}`} />)
         : null}
       {m ? (
         <Section title={t('admin.panelHost')}>
